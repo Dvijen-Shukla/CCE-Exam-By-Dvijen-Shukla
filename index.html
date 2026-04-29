@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CCE Classroom | Dvijen Shukla</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Noto+Sans+Gujarati:wght@400;500;700;800&family=Kalam:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bench: #23150d;
+            --paper: #fffef2;
+        }
+
+        body {
+            background: var(--bench) url('https://www.transparenttextures.com/patterns/dark-wood.png');
+            font-family: 'Noto Sans Gujarati', sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* SCRATCHED IDENTITY - subtle */
+        .scratched-name {
+            position: fixed;
+            font-family: 'Caveat', cursive;
+            color: rgba(255, 255, 255, 0.1);
+            text-shadow: -1px -1px 0px rgba(0, 0, 0, 0.5), 1px 1px 0px rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+            user-select: none;
+            line-height: 0.9;
+            font-weight: normal;
+        }
+
+        /* REALISTIC EXAM PAPER */
+        .exam-paper {
+            background: var(--paper);
+            box-shadow: 20px 40px 100px rgba(0, 0, 0, 0.9), inset 0 0 120px rgba(0, 0, 0, 0.03);
+            width: 92%;
+            max-width: 480px;
+            min-height: 620px;
+            padding: 48px 35px;
+            position: relative;
+            border-radius: 4px;
+            border-left: 4px solid rgba(220, 60, 50, 0.3);
+            background-image:
+                radial-gradient(circle at 2px 2px, rgba(0, 0, 0, 0.04) 1px, transparent 0),
+                linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+            background-size: 100% 2.4rem;
+        }
+
+        /* MINIMAL CHIT - very subtle, quick flash */
+        .chit-paper {
+            position: absolute;
+            background: #fffae8;
+            box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.3);
+            font-family: 'Caveat', cursive;
+            font-size: 10px;
+            color: #7a5a2a;
+            font-weight: bold;
+            z-index: 200;
+            display: none;
+            padding: 4px 8px;
+            border-radius: 2px 6px 6px 2px;
+            border-left: 3px solid #e6b13e;
+            letter-spacing: -0.2px;
+            white-space: nowrap;
+        }
+
+        /* MINIMAL LOADER */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #1f140e;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+
+        .loader-circle {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #d6a259;
+            border-top-color: #f5d371;
+            border-radius: 50%;
+            animation: spinLoad 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spinLoad {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text-line {
+            font-family: 'Noto Sans Gujarati', monospace;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            color: #e2c28b;
+            font-weight: 400;
+        }
+
+        .option-item {
+            padding: 12px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: 0.1s;
+        }
+
+        .option-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #4a3727;
+            border-radius: 50%;
+            background: #fffcf0;
+            flex-shrink: 0;
+        }
+
+        .selected .option-circle {
+            background: #2b4f2b;
+            border-color: #2b4f2b;
+            box-shadow: inset 0 0 0 2px #fffcf0;
+        }
+
+        #timer-box {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            font-family: 'Kalam', monospace;
+            color: #c92c1e;
+            font-weight: 800;
+            font-size: 1.15rem;
+            transform: rotate(4deg);
+            background: rgba(255, 245, 220, 0.7);
+            padding: 2px 8px;
+            border-radius: 30px;
+            letter-spacing: -0.5px;
+        }
+
+        .barcode {
+            width: 100px;
+            height: 26px;
+            background: repeating-linear-gradient(90deg, #5a3e2a, #5a3e2a 2px, transparent 2px, transparent 6px);
+            opacity: 0.12;
+            position: absolute;
+            top: 20px;
+            left: 35px;
+        }
+
+        .nav-btn {
+            transition: all 0.1s ease;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 40px;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        .nav-btn.disabled-nav {
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .director-credit {
+            position: absolute;
+            bottom: 12px;
+            right: 20px;
+            font-size: 12px;
+            color: #87590a;
+            font-family: monospace;
+            opacity: 0.8;
+        }
+
+        /* result background */
+        .result-grace-bg {
+            background: linear-gradient(145deg, #fffaf0, #fff2e0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Minimal Loading Screen -->
+    <div id="loader">
+        <div class="loader-circle"></div>
+        <div class="loader-text-line">⚡ તૈયારી ચાલુ છે...</div>
+        <div class="loader-text-line text-xs mt-2 opacity-60">dvijen shukla · exam bench</div>
+    </div>
+
+    <!-- Subtle scratched identity -->
+    <!-- <div class="scratched-name text-6xl top-16 left-8 -rotate-12">dvijen shukla</div> -->
+    <!-- <div class="scratched-name text-2xl bottom-20 right-6 rotate-6 opacity-30">code & bench</div> -->
+
+    <div id="cheat-chit" class="chit-paper">📝 <span id="chit-ans"></span></div>
+
+    <div id="paper" class="exam-paper opacity-0">
+        <div class="barcode"></div>
+        <div id="timer-box">⏱️ <span id="time-left">20</span> સેકન્ડ</div>
+
+        <div class="border-b-2 border-amber-800/20 mb-8 pb-5">
+            <h1 class="text-2xl font-black text-stone-800 tracking-tight">GPSC CCE PRELIMS 2026</h1>
+            <div class="flex justify-between text-[12px] font-semibold text-stone-600 mt-2">
+                <span>પ્રશ્નપત્ર ક્રમ: <span class="font-mono">#CCE/8892</span></span>
+                <span>ઉમેદવાર: <span class="text-stone-900">હસમુખ પટેલ</span></span>
+            </div>
+            <div class="text-[10px] text-stone-400 mt-1 flex gap-3">
+                <span>સમય: 20 સેકન્ડ/પ્રશ્ન</span>
+                <span>કુલ પ્રશ્ન: 10</span>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <h2 id="q-text" class="text-xl font-bold text-gray-800 mb-8 leading-relaxed">લોડિંગ...</h2>
+            <div id="options-box" class="space-y-1"></div>
+        </div>
+
+        <div
+            class="absolute bottom-12 left-8 right-8 flex justify-between items-center pt-2 border-t border-stone-200/70">
+            <button id="prev-btn" class="nav-btn text-sm font-bold text-stone-700 hover:bg-stone-100">← પાછળનો
+                પ્રશ્ન</button>
+            <span id="page-indicator" class="text-xs font-bold text-stone-500 bg-stone-100 px-3 py-1 rounded-full">01 /
+                10</span>
+            <button id="next-btn"
+                class="nav-btn text-sm font-bold bg-stone-800 text-white px-5 py-1.5 rounded-full shadow-md hover:bg-stone-700">આગળનો
+                પ્રશ્ન →</button>
+        </div>
+        <div class="director-credit">· directed by dvijen shukla ·</div>
+
+        <!-- RESULT OVERLAY - improved background and fun Gujarati -->
+        <div id="result-overlay"
+            class="hidden absolute inset-0 z-[300] flex flex-col items-center justify-center p-10 text-center rounded-sm shadow-2xl result-grace-bg">
+            <div
+                class="w-36 h-36 border-4 border-double border-amber-700 rounded-full flex flex-col items-center justify-center -rotate-6 mb-6 bg-amber-50">
+                <p class="text-[10px] font-black text-amber-800 uppercase tracking-wider">પરિણામ</p>
+                <h3 class="text-5xl font-black text-amber-800" id="final-score">0/10</h3>
+            </div>
+            <p id="kathiya-msg" class="text-stone-800 font-bold mb-8 text-lg leading-relaxed"></p>
+            <div class="flex gap-3 w-full mt-2">
+                <button id="share-result-btn"
+                    class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-full font-bold shadow-md transition-all flex items-center justify-center gap-2 text-sm">વોટ્સએપ
+                    માં જીંકો 🚀</button>
+                <button id="restart-exam-btn"
+                    class="flex-1 bg-stone-600 hover:bg-stone-700 text-white py-3 rounded-full font-bold shadow-md transition-all text-sm">⟳
+                    નવી ટેસ્ટ</button>
+            </div>
+            <div class="text-[10px] text-stone-400 mt-5">⚡ ચોરીના નોટ વગર પ્રેક્ટિસ કરો, સફળતા પાક્કી!</div>
+        </div>
+    </div>
+
+    <script>
+        // Authentic GPSC CCE 2026 questions
+const QUESTIONS = [
+    { q: "'ભણો અક્ષર જે હવે, હરખ ધારી હૈયા વિશે' - આ પંક્તિનો છંદ ઓળખાવો.", a: ["પૃથ્વી", "શિખરિણી", "મનહર", "હરિગીત"], c: 2 },
+    { q: "'અસત્યો માંહેથી પ્રભુ પરમ સત્યે તું લઈ જા' - આ જાણીતી પંક્તિ કયા છંદમાં છે?", a: ["શિખરિણી", "મંદાક્રાંતા", "હરિગીત", "ઝૂલણા"], c: 0 },
+    { q: "નીચેનામાંથી કયો છંદ ૧૭ અક્ષરનો નથી?", a: ["પૃથ્વી", "મંદાક્રાંતા", "શાર્દૂલવિક્રીડિત", "શિખરિણી"], c: 2 },
+    { q: "'મભનતતગાગા' એ કયા છંદનું બંધારણ છે?", a: ["શિખરિણી", "મંદાક્રાંતા", "પૃથ્વી", "સ્રગ્ધરા"], c: 1 },
+    { q: "જે છંદની માત્રા ૨૮ હોય અને છેલ્લે 'ગાલ' આવે, તે છંદ કયો?", a: ["હરિગીત", "સવૈયા", "દોહરો", "ચોપાઈ"], c: 0 },
+    { q: "'જ્યાં જ્યાં વસે એક ગુજરાતી, ત્યાં ત્યાં સદાકાળ ગુજરાત' - છંદ ઓળખાવો.", a: ["દોહરો", "શિખરિણી", "મનહર", "રોળા"], c: 3 },
+    { q: "'રે પંખીડા! સુખથી ચણજો, ગીતવા કઈ ગાજો' - આ પંક્તિ કયા છંદમાં છે?", a: ["ઉપજાતિ", "માલિની", "મંદાક્રાંતા", "અનુષ્ટુપ"], c: 2 },
+    { q: "'નનમયય' બંધારણ ધરાવતો છંદ કયો છે?", a: ["શિખરિણી", "માલિની", "તોટક", "વંશસ્થ"], c: 1 },
+    { q: "'દીપક હોલવી દેવો એ તો છે કામ દોહલું' - છંદ ઓળખાવો.", a: ["મનહર", "અનુષ્ટુપ", "મંદાક્રાંતા", "પૃથ્વી"], c: 3 },
+    { q: "'ધીરે ધીરે છટાથી કુસુમરજ લઈ લેતો વાયુ વાય' - પંક્તિનો છંદ કયો?", a: ["સ્રગ્ધરા", "મંદાક્રાંતા", "શિખરિણી", "વસંતતિલકા"], c: 0 }
+];
+
+let idx = 0, score = 0, timer, timeLeft = 20;
+let answers = new Array(QUESTIONS.length).fill(null);
+let lockedPages = new Set();
+let randomChitIndices = []; // આમાં દર વખતે ૨ નવા રેન્ડમ ઈન્ડેક્સ આવશે
+
+// ૧. દર વખતે નવા ૨ પ્રશ્નો નક્કી કરવા માટેનું ફંક્શન
+function pickRandomChitQuestions() {
+    randomChitIndices = [];
+    let pool = [];
+    // પહેલા પ્રશ્ન (0) સિવાયના બધા ઈન્ડેક્સ (1 થી 9) પુલમાં નાખો
+    for (let i = 1; i < QUESTIONS.length; i++) pool.push(i);
+    
+    // પુલને શફલ કરીને ૨ ઈન્ડેક્સ કાઢો
+    for (let i = 0; i < 2; i++) {
+        const rIdx = Math.floor(Math.random() * pool.length);
+        randomChitIndices.push(pool.splice(rIdx, 1)[0]);
+    }
+}
+
+// શરૂઆતમાં જ ૨ પ્રશ્નો નક્કી કરી લો
+pickRandomChitQuestions();
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        gsap.to("#loader", {
+            opacity: 0, duration: 0.5, onComplete: () => {
+                document.getElementById("loader").style.display = "none";
+                gsap.to("#paper", { opacity: 1, duration: 0.6, ease: "power2.out" });
+                render();
+            }
+        });
+    }, 1000);
+});
+
+function render() {
+    clearInterval(timer);
+    const q = QUESTIONS[idx];
+    
+    // ચિઠ્ઠી લોડ કરવી (પ્રશ્ન દેખાય એ જ પળે)
+    handleChitDisplay(q);
+
+    document.getElementById("q-text").innerText = `${idx + 1}. ${q.q}`;
+    document.getElementById("page-indicator").innerHTML = `${(idx + 1).toString().padStart(2, '0')} / 10`;
+
+    const prevBtn = document.getElementById("prev-btn");
+    if (idx > 0 && !lockedPages.has(idx - 1)) {
+        prevBtn.classList.remove("disabled-nav");
+        prevBtn.style.opacity = "1";
+        prevBtn.onclick = () => { idx--; render(); };
+    } else {
+        prevBtn.classList.add("disabled-nav");
+        prevBtn.onclick = null;
+    }
+
+    const optionsBox = document.getElementById("options-box");
+    optionsBox.innerHTML = "";
+    q.a.forEach((opt, i) => {
+        const item = document.createElement("div");
+        item.className = `option-item ${answers[idx] === i ? 'selected' : ''}`;
+        item.innerHTML = `<div class="option-circle"></div> <span class="text-md font-medium text-stone-800">${opt}</span>`;
+        item.onclick = () => {
+            if (lockedPages.has(idx)) return;
+            answers[idx] = i;
+            render();
+        };
+        optionsBox.appendChild(item);
+    });
+
+    startTimer();
+}
+
+// ૨. ચિઠ્ઠી બતાવવાનું મેઈન લોજિક
+function handleChitDisplay(currentQ) {
+    const chitDiv = document.getElementById("cheat-chit");
+    chitDiv.style.display = "none";
+    gsap.killTweensOf(chitDiv);
+
+    // જો વર્તમાન પ્રશ્નનો ઈન્ડેક્સ આપણી રેન્ડમ લિસ્ટમાં હોય તો જ ચિઠ્ઠી બતાવો
+    if (randomChitIndices.includes(idx)) {
+        // જે પ્રશ્ન છે તેનો સાચો જવાબ ચિઠ્ઠીમાં સેટ કરો
+        const correctAnsText = currentQ.a[currentQ.c];
+        document.getElementById("chit-ans").innerHTML = `જવાબ: ${correctAnsText}`;
+        
+        // રેન્ડમ પોઝિશન
+        const randX = Math.random() * 50 + 20;
+        const randY = Math.random() * 40 + 30;
+        
+        chitDiv.style.left = randX + "%";
+        chitDiv.style.top = randY + "%";
+        chitDiv.style.transform = `rotate(${Math.random() * 24 - 12}deg)`;
+        
+        // Instant Show - Timer સ્ટાર્ટ થાય એની પહેલા
+        chitDiv.style.display = "block";
+        gsap.fromTo(chitDiv, { scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.1 });
+
+        // ૧.૨ સેકન્ડમાં ગાયબ
+        setTimeout(() => {
+            gsap.to(chitDiv, { opacity: 0, scale: 0.6, duration: 0.15, onComplete: () => chitDiv.style.display = "none" });
+        }, 1200);
+    }
+}
+
+function startTimer() {
+    if (lockedPages.has(idx)) {
+        document.getElementById("time-left").innerText = "0";
+        return;
+    }
+    timeLeft = 20;
+    document.getElementById("time-left").innerText = timeLeft;
+    timer = setInterval(() => {
+        if (lockedPages.has(idx)) {
+            clearInterval(timer);
+            return;
+        }
+        timeLeft--;
+        document.getElementById("time-left").innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            lockedPages.add(idx);
+            if (idx === QUESTIONS.length - 1) finishExam();
+            else nextQuestion();
+        }
+    }, 1000);
+}
+
+function nextQuestion() {
+    if (idx < QUESTIONS.length - 1) {
+        idx++;
+        render();
+    } else {
+        finishExam();
+    }
+}
+
+document.getElementById("next-btn").onclick = () => {
+    if (idx === QUESTIONS.length - 1) finishExam();
+    else nextQuestion();
+};
+
+function finishExam() {
+    clearInterval(timer);
+    score = answers.reduce((acc, ans, i) => (ans !== null && ans === QUESTIONS[i].c) ? acc + 1 : acc, 0);
+    document.getElementById("final-score").innerText = `${score}/10`;
+
+    let funMsg = (score === 10) ? "🎉 હો હો હો! ભૂકા કાઢી નાખ્યા!" : 
+                 (score >= 7) ? "આવડે છે ભાઈને! સિલેક્શન પક્કું. 💪" :
+                 (score >= 4) ? "મહેનત વધારો ભાઈ, હજુ કચાશ છે. 📚" : 
+                 "ચોરી કરી તોય ફેલ? સાચી તૈયારી કરો! 😂";
+
+    document.getElementById("kathiya-msg").innerHTML = funMsg;
+    document.getElementById("result-overlay").classList.remove("hidden");
+    gsap.fromTo("#result-overlay", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4 });
+}
+
+function shareResultViaWhatsapp() {
+    let finalScoreVal = 0;
+    for (let i = 0; i < QUESTIONS.length; i++) if (answers[i] !== null && answers[i] === QUESTIONS[i].c) finalScoreVal++;
+    const shareMsg = `📢 GPSC CCE 2026 - બેન્ચ પરીક્ષા\nમેં ${finalScoreVal}/10 મેળવ્યા!`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareMsg)}`, '_blank');
+}
+
+function resetExam() {
+    clearInterval(timer);
+    idx = 0;
+    answers = new Array(QUESTIONS.length).fill(null);
+    lockedPages.clear();
+    pickRandomChitQuestions(); // નવી ટેસ્ટમાં નવી રેન્ડમ ચિઠ્ઠીઓ!
+    document.getElementById("result-overlay").classList.add("hidden");
+    render();
+}
+
+document.getElementById("share-result-btn").addEventListener("click", shareResultViaWhatsapp);
+document.getElementById("restart-exam-btn").addEventListener("click", resetExam);
+    </script>
+</body>
+
+</html>
